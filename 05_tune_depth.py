@@ -238,6 +238,10 @@ def main():
 
     cap.stop()
     cv2.destroyAllWindows()
+
+    # Auto-save on quit so tuned params are never lost
+    save_sgbm_params(params)
+    print("  ✓ Parameters auto-saved on exit")
     print("\n  Next: python 06_live_depth.py")
 
 
