@@ -51,55 +51,53 @@ except ImportError:
 
 def init_stereo_cameras(size=DEFAULT_SIZE):
     """
-    Initialize both CSI cameras via picamera2.
-
-    Camera 0 = LEFT, Camera 1 = RIGHT.
-    If your cameras are swapped, just swap the ribbon cables on the Pi.
-
-    Returns: (cam_left, cam_right) — both started and ready.
+    Initialize both CSI cameras via picamera2 or fallback to cv2.VideoCapture.
     """
     try:
         from picamera2 import Picamera2
-    except ImportError:
-        print("=" * 60)
-        print("ERROR: picamera2 is not installed.")
-        print("=" * 60)
-        print()
-        print("This tutorial requires a Raspberry Pi with picamera2.")
-        print("On Raspberry Pi OS (Bookworm), it's pre-installed.")
-        print("If missing, run: sudo apt install python3-picamera2")
-        sys.exit(1)
-
-    try:
         cam_left  = Picamera2(0)
         cam_right = Picamera2(1)
-    except RuntimeError as e:
-        print("=" * 60)
-        print("ERROR: Could not open both cameras.")
-        print("=" * 60)
-        print(f"Details: {e}")
-        print()
-        print("Troubleshooting:")
-        print("  1. Are BOTH ribbon cables firmly seated? (silver contacts face inward)")
-        print("  2. Run: rpicam-hello --list-cameras")
-        print("     → You should see camera 0 AND camera 1")
-        print("  3. If only one shows up, re-seat the other cable or try a different cable")
-        print("  4. Make sure you enabled cameras in raspi-config → Interface Options")
-        sys.exit(1)
-
-    # Configure both cameras identically.
-    # BGR888 format gives us frames in BGR order — exactly what OpenCV expects.
-    # video_configuration is for continuous streaming (not still photos).
-    for cam, name in [(cam_left, "LEFT/cam0"), (cam_right, "RIGHT/cam1")]:
-        config = cam.create_video_configuration(
-            # Change "BGR888" to "RGB888" if your colors are swapped (e.g. red looks blue)
-            main={"size": size, "format": "RGB888"}
-        )
-        cam.configure(config)
-        cam.start()
-        print(f"  ✓ {name} initialized at {size[0]}x{size[1]}")
-
-    return cam_left, cam_right
+        
+        for cam, name in [(cam_left, "LEFT/cam0"), (cam_right, "RIGHT/cam1")]:
+            config = cam.create_video_configuration(main={"size": size, "format": "RGB888"})
+            cam.configure(config)
+            cam.start()
+            print(f"  ✓ {name} initialized at {size[0]}x{size[1]}")
+        return cam_left, cam_right
+        
+    except ImportError:
+        print("  ℹ picamera2 not found (running in Docker?). Falling back to v4l2 / cv2.VideoCapture!")
+        
+        class V4L2Camera:
+            def __init__(self, index, size):
+                self.cap = cv2.VideoCapture(index, cv2.CAP_V4L2)
+                self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, size[0])
+                self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, size[1])
+                # Ensure we grab RGB or BGR properly
+                
+            def capture_array(self, name):
+                ret, frame = self.cap.read()
+                if ret:
+                    # v4l2 might give BGR, we assume it matches what the pipeline expects
+                    return frame
+                return np.zeros((size[1], size[0], 3), dtype=np.uint8)
+                
+            def stop(self):
+                self.cap.release()
+                
+        # Typically on Pi 5 v4l2 enumerates CSI cameras as 0 and 2, or 0 and 1.
+        cam_left = V4L2Camera(0, size)
+        
+        # Try index 2 first, if it fails try 1
+        test_cap = cv2.VideoCapture(2, cv2.CAP_V4L2)
+        if test_cap.isOpened():
+            test_cap.release()
+            cam_right = V4L2Camera(2, size)
+        else:
+            cam_right = V4L2Camera(1, size)
+            
+        print(f"  ✓ Fallback cameras initialized at {size[0]}x{size[1]}")
+        return cam_left, cam_right
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
