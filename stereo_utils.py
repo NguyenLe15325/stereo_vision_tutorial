@@ -34,7 +34,7 @@ SQUARE_SIZE  = 0.008        # Square size in meters (8 mm on phone)
 IMAGE_DIR    = "images"                         # Where calibration images are saved
 CALIB_DIR    = "calibration_data"               # Where calibration results go
 STEREO_FILE  = os.path.join(CALIB_DIR, "stereo_params.npz")
-SGBM_FILE    = "sgbm_params.json"
+DEPTH_PARAMS_FILE = "depth_params.json"
 
 DEFAULT_SIZE = (640, 480)   # Camera resolution (width, height)
 
@@ -341,22 +341,22 @@ def get_sgbm_defaults():
     }
 
 
-def load_sgbm_params():
-    """Load SGBM params from saved JSON, or return defaults."""
-    if os.path.exists(SGBM_FILE):
-        with open(SGBM_FILE, "r") as f:
+def load_depth_params():
+    """Load depth params from saved JSON, or return defaults."""
+    if os.path.exists(DEPTH_PARAMS_FILE):
+        with open(DEPTH_PARAMS_FILE, "r") as f:
             params = json.load(f)
-        print(f"  ✓ Loaded SGBM params from {SGBM_FILE}")
+        print(f"  ✓ Loaded depth params from {DEPTH_PARAMS_FILE}")
         return params
-    print("  ℹ Using default SGBM params (tune with 05_tune_depth.py)")
+    print("  ℹ Using default depth params (tune with 05_tune_depth.py)")
     return get_sgbm_defaults()
 
 
-def save_sgbm_params(params):
-    """Save SGBM params to JSON."""
-    with open(SGBM_FILE, "w") as f:
+def save_depth_params(params):
+    """Save depth params to JSON."""
+    with open(DEPTH_PARAMS_FILE, "w") as f:
         json.dump(params, f, indent=2)
-    print(f"  ✓ Saved SGBM params to {SGBM_FILE}")
+    print(f"  ✓ Saved depth params to {DEPTH_PARAMS_FILE}")
 
 
 def create_sgbm(params):

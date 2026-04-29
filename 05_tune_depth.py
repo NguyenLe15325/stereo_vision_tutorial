@@ -9,7 +9,7 @@ PURPOSE:
 
 CONTROLS:
     Trackbars  — adjust SGBM parameters
-    s          — Save current parameters to sgbm_params.json
+    s          — Save current parameters to depth_params.json
     r          — Reset to defaults
     w          — Toggle WLS filter (cleaner edges)
     b          — Toggle StereoBM (faster) vs StereoSGBM (better)
@@ -17,7 +17,7 @@ CONTROLS:
 
 USAGE:    python 05_tune_depth.py
 REQUIRES: calibration_data/stereo_params.npz from Step 03
-PRODUCES: sgbm_params.json
+PRODUCES: depth_params.json
 """
 
 import cv2
@@ -26,7 +26,7 @@ import time
 from stereo_utils import (
     StereoCapture, DepthProcessor,
     load_stereo_calibration, get_sgbm_defaults,
-    save_sgbm_params, load_sgbm_params, HAS_WLS,
+    save_depth_params, load_depth_params, HAS_WLS,
 )
 
 
@@ -88,7 +88,7 @@ def main():
 
     # Load calibration
     calib = load_stereo_calibration()
-    params = load_sgbm_params()
+    params = load_depth_params()
 
     # State
     use_wls = HAS_WLS
@@ -205,7 +205,7 @@ def main():
         if key == ord('q'):
             break
         elif key == ord('s'):
-            save_sgbm_params(params)
+            save_depth_params(params)
         elif key == ord('r'):
             params = get_sgbm_defaults()
             proc.update_params(params)
@@ -240,7 +240,7 @@ def main():
     cv2.destroyAllWindows()
 
     # Auto-save on quit so tuned params are never lost
-    save_sgbm_params(params)
+    save_depth_params(params)
     print("  ✓ Parameters auto-saved on exit")
     print("\n  Next: python 06_live_depth.py")
 

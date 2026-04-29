@@ -25,7 +25,7 @@ import numpy as np
 import time
 from stereo_utils import (
     StereoCapture, DepthProcessor,
-    load_stereo_calibration, load_sgbm_params, HAS_WLS,
+    load_stereo_calibration, load_depth_params, HAS_WLS,
 )
 
 
@@ -49,7 +49,7 @@ def main():
 
     # Load calibration
     calib = load_stereo_calibration()
-    params = load_sgbm_params()
+    params = load_depth_params()
 
     # State
     use_wls  = HAS_WLS
