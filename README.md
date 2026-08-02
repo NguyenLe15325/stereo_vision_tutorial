@@ -14,7 +14,7 @@ A step-by-step tutorial that takes you from raw camera feeds to real-time depth 
 | 2× Raspberry Pi Camera Module v2 or v3 | Connected via ribbon cables |
 | 2× FPC adapter cables | Pi 5 uses 22-pin mini connectors (15→22 pin adapters) |
 | Rigid stereo mount | 3D-printed bracket or aluminum bar, 60–120mm baseline |
-| Checkerboard pattern | 9×6 inner corners, 25mm squares, printed flat on rigid board |
+| Checkerboard pattern | 7×5 inner corners, 8mm squares, printed or displayed (modify size in stereo_ultis.py) |
 
 ### Mounting — This Matters A Lot
 
