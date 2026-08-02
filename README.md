@@ -183,7 +183,7 @@ stereo_vision_tutorial/
 ├── 06_live_depth.py             ← Real-time depth output
 ├── images/                      ← Created by Step 01
 ├── calibration_data/            ← Created by Steps 02-03
-└── sgbm_params.json             ← Created by Step 05
+└── depth_params.json             ← Created by Step 05
 ```
 
 ---
