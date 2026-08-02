@@ -6,6 +6,30 @@ A step-by-step tutorial that takes you from raw camera feeds to real-time depth 
 
 ---
 
+## Results Gallery
+
+These images show example outputs from the stereo pipeline and are useful as visual references while you tune calibration and depth settings.
+
+### Example outputs
+
+![Stereo camera mount](results/mount.png)
+
+![Sample depth result 1](results/result1.png)
+
+![Sample depth result 2](results/result2.png)
+
+### What to look for
+
+A good stereo result typically has:
+- clear object boundaries
+- consistent depth across the scene
+- minimal noisy speckles or random artifacts
+- a sensible separation between foreground and background objects
+
+If a result looks poor, the most common causes are camera misalignment, weak calibration, low-texture scenes, or suboptimal tuning parameters.
+
+---
+
 ## Hardware Requirements
 
 | Item | Notes |
